@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RenderFlow</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Global box-sizing */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        /* --- KEYFRAMES --- */
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        @keyframes loveGradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes textGlow {
+            0%, 100% { text-shadow: 0 0 5px #ffc3a0, 0 0 10px #ffc3a0; }
+            50% { text-shadow: 0 0 10px #ffe0e0, 0 0 20px #ffe0e0; }
+        }
+
+        /* NEW: Heart "drifting" animation */
+        @keyframes floatAround {
+            0%, 100% { transform: translate(0px, 0px) rotate(-45deg); }
+            25% { transform: translate(10px, 15px) rotate(-45deg); }
+            50% { transform: translate(-5px, 30px) rotate(-45deg); }
+            75% { transform: translate(5px, 45px) rotate(-45deg); }
+        }
+
+        /* NEW: Heart "pulsing" opacity animation */
+        @keyframes pulseOpacity {
+            0%, 100% { opacity: 0.1; }
+            50% { opacity: 0.5; }
+        }
+
+
+        /* --- BASE STYLES --- */
+        html, body {
+            height: 100%;
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            color: #fff;
+            overflow: hidden;
+        }
+
+        body {
+            background: linear-gradient(120deg, #1a022a, #0c2b3b, #2a021a, #1a022a);
+            background-size: 300% 300%;
+            animation: gradientMove 15s ease infinite;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 1.5s ease;
+        }
+
+        /* --- REVEAL MODE --- */
+        body.reveal-mode-fade {
+            background-color: #000;
+            animation: none;
+        }
+        
+        body.reveal-mode-final {
+            background: linear-gradient(120deg, #4a0e4e, #ff6b6b, #ffc3a0, #4a0e4e);
+            background-size: 300% 300%;
+            animation: loveGradientMove 20s ease infinite;
+        }
+
+        /* --- "TECH" UI STYLES --- */
+        .app-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 450px;
+            width: 90%;
+            transition: opacity 0.5s ease;
+        }
+
+        #login-page,
+        #prompt-page,
+        #transition-page {
+            display: none;
+        }
+
+        #login-page.visible,
+        #prompt-page.visible,
+        #transition-page.visible {
+            display: block;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(90deg, #8A2387, #E94057, #F27121);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        h2 {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        
+        #transition-page h2 {
+            font-size: 1.8rem;
+            font-weight: 400;
+            color: #eee;
+        }
+
+        .app-card p {
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.8rem;
+            font-size: 1rem;
+            font-weight: 400;
+            opacity: 0.95;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            font-size: 1rem;
+            font-family: 'Poppins', sans-serif;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            margin-bottom: 1.5rem;
+            outline: none;
+            transition: background 0.3s ease;
+        }
+
+        input[type="text"]::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        input[type="text"]:focus {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 500;
+            background: linear-gradient(90deg, #8A2387, #E94057, #F27121);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            box-shadow: 0 4px 15px rgba(233, 64, 87, 0.4);
+        }
+
+        button:hover { transform: scale(1.05); }
+        button:active { transform: scale(0.98); }
+
+        /* --- "LOVEY DOVEY" UI STYLES --- */
+
+        #reveal-page {
+            display: none;
+            opacity: 0;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            width: 100%;
+            text-align: center;
+            padding: 2rem;
+            transition: opacity 2s ease 1s; /* Fade in 2s, after 1s delay */
+            overflow-y: auto;
+            position: relative;
+        }
+        
+        #reveal-page-content {
+             max-width: 800px;
+             width: 100%;
+             padding: 40vh 0; 
+             position: relative;
+             z-index: 2; /* Text stays on top of hearts */
+        }
+
+        #reveal-page.visible {
+            display: flex;
+            opacity: 1;
+        }
+        
+        #heart-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 1; /* Hearts stay behind text */
+        }
+
+        /* NEW: Style for individual drifting hearts */
+        .heart {
+            position: absolute;
+            font-size: 20px; /* Base size, JS will randomize */
+            color: #ff6b6b;
+            /* JS will set top, left, font-size, and animation */
+        }
+
+        .reveal-message {
+            color: #ffe0e0;
+            font-size: 1.5rem;
+            font-weight: 400;
+            line-height: 1.6;
+            opacity: 0;
+            transition: opacity 1.5s ease;
+            margin: 0.5rem 0;
+        }
+
+        .reveal-message.visible {
+            opacity: 1;
+        }
+        
+        .highlight-text {
+            font-weight: 600;
+            color: #fff;
+            animation: textGlow 2.5s ease-in-out infinite;
+        }
+        
+        .reveal-message strong {
+            font-weight: 600;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-card">
+        <div id="login-page">
+            <h1>RenderFlow</h1>
+            <p>Your AI-powered video editing assistant.</p>
+            <label for="name-input">Your Name</label>
+            <input type="text" id="name-input" placeholder="Enter your name">
+            <button onclick="doLogin()">Sign In</button>
+        </div>
+
+        <div id="prompt-page">
+            <h2 id="welcome-message"></h2>
+            <p>Would you like to activate the immersive experience?</p>
+            <button onclick="doReveal()">YES</button>
+        </div>
+        
+        <div id="transition-page">
+             <h2>Okay, so... this isn't a video editor.</h2>
+        </div>
+    </div>
+
+    <div id="reveal-page">
+        <div id="heart-container"></div>
+        
+        <div id="reveal-page-content">
+            </div>
+    </div>
+
+    <script>
+        // --- Element References ---
+        const loginPage = document.getElementById('login-page');
+        const promptPage = document.getElementById('prompt-page');
+        const transitionPage = document.getElementById('transition-page');
+        const revealPage = document.getElementById('reveal-page');
+        const revealContent = document.getElementById('reveal-page-content');
+        const nameInput = document.getElementById('name-input');
+        const welcomeMessage = document.getElementById('welcome-message');
+        const appCard = document.querySelector('.app-card');
+        const heartContainer = document.getElementById('heart-container');
+
+        let userName = '';
+
+        // --- Your Confession (With 5 small grammar/spelling tweaks) ---
+        const confessionMessages = [
+            "But I wanted to talk to you about something...",
+            "Something that I have kept with me from <strong>30th March, 2025... <span class='highlight-text'>Crescendo 2025</span>.</strong>",
+            "The thing is that I have always had a crush on you from <strong>then</strong>. But 'mere andar ka gand fattu' tujhe kabhi ye bol hi nahi paya.",
+            "I don't know what, but I <strong>have always been</strong> mesmerized by your <span class='highlight-text'>oceanic eyes</span>, your flowy hair... everything about you seems so <span class='highlight-text'>perfectly flawless</span>.",
+            "I didn't even feel myself worthy enough to date you. You, your thoughts about me and all always mattered so much to me.",
+            "Seeing you in pain or any discomfort made my heart ache.",
+            "(And just wanted to clear something... when you had asked about my current crush, I never liked Manasvi. I just blurted the next name I remembered. <span class='highlight-text'>It had always been you.</span>)",
+            "I always wanted to be there for you, to make you smile, to be your strength when you felt weak.",
+            "With this confession I just want to tell you about the feelings that I have harboured in me for soo long. I couldn't just keep them any longer.",
+            "I love our walks back from college, our small banters, everything about it.",
+            "Every moment that I spend with you makes me more <strong>happy</strong> than anything else.",
+            "Why did I do this today? When I came back from diwali I was always planning to say this to you, but could never find the moment.",
+            "Thought about telling it to you on our walks, but then they turned out to be Burgmann rides and I could say nothing.",
+            "Thought of sending it to you on Sunday, but then I didn't want my birthday to make you feel <strong>weird</strong> in any way.",
+            "I guess what I'm trying to say is...",
+            "<strong><span class='highlight-text'>I really like you, Ishika.</span></strong>",
+            "<strong><span class='highlight-text'>More than just a friend.</span></strong>",
+            "And I hope this doesn't change anything between us, but I couldn't keep it inside anymore.",
+            "Now today with this confession I don't want to make things <strong>weird</strong> between us. I don't expect any answer from you. Nor do I expect you to reciprocate any of these feelings.",
+            "Cuz what is love <strong>if I'm</strong> asking or expecting anything back from you? I just wanted to let you know how I feel.",
+            "All of those questions that I left unanswered from those silly Instagram quizzes... I didn't have the courage to answer them then.",
+            "But lemme tell you a thing, that sure shot <strong><span class='highlight-text' style='font-size: 1.2em;'>YOU, ISHIKA, YOU</span></strong> were the answer to all of them.",
+            "I hope we can still be friends, no matter what.",
+            "Thank you for listening... and hope you understand my feelings for you."
+        ];
+
+
+        // --- Page Logic ---
+        document.addEventListener('DOMContentLoaded', function() {
+            loginPage.classList.add('visible');
+        });
+
+        function doLogin() {
+            userName = nameInput.value.trim();
+            if (userName !== '') {
+                loginPage.classList.remove('visible');
+                promptPage.classList.add('visible');
+                welcomeMessage.innerText = 'Welcome, ' + userName + '!';
+            }
+        }
+
+        function doReveal() {
+            promptPage.classList.remove('visible');
+            transitionPage.classList.add('visible');
+            setTimeout(executeFinalTransition, 3000); 
+        }
+
+        function executeFinalTransition() {
+            appCard.style.opacity = '0';
+            document.body.classList.add('reveal-mode-fade');
+            
+            setTimeout(() => {
+                appCard.style.display = 'none'; 
+                document.body.classList.add('reveal-mode-final');
+                revealPage.classList.add('visible');
+                createHearts(); // NEW: Call the new heart function
+                startRevealSequence();
+            }, 1500);
+        }
+        
+        // NEW: createHearts function for "floating everywhere"
+        function createHearts() {
+            for (let i = 0; i < 30; i++) { // Increased heart count
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.innerHTML = '❤️';
+                
+                // Random position all over the screen
+                heart.style.top = Math.random() * 100 + 'vh';
+                heart.style.left = Math.random() * 100 + 'vw';
+                
+                // Random size
+                heart.style.fontSize = (Math.random() * 15 + 10) + 'px'; // 10-25px
+                
+                // Set two animations with random delays/durations
+                const floatDuration = (Math.random() * 10 + 10) + 's'; // 10-20s
+                const pulseDuration = (Math.random() * 3 + 3) + 's'; // 3-6s
+                const floatDelay = Math.random() * 5 + 's'; // 0-5s
+                const pulseDelay = Math.random() * 5 + 's'; // 0-5s
+                
+                // Apply both animations
+                heart.style.animation = `
+                    floatAround ${floatDuration} ease-in-out ${floatDelay} infinite,
+                    pulseOpacity ${pulseDuration} ease-in-out ${pulseDelay} infinite
+                `;
+                
+                heartContainer.appendChild(heart);
+            }
+        }
+
+        function startRevealSequence() {
+            setTimeout(() => {
+                showNextMessage(0);
+            }, 3000); 
+        }
+
+        function showNextMessage(index) {
+            if (index >= confessionMessages.length) {
+                return;
+            }
+
+            const p = document.createElement('p');
+            p.className = 'reveal-message';
+            p.innerHTML = confessionMessages[index];
+            revealContent.appendChild(p);
+
+            setTimeout(() => {
+                p.classList.add('visible');
+                p.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 100);
+
+            setTimeout(() => {
+                showNextMessage(index + 1);
+            }, 5000); // 5 seconds per message
+        }
+
+        nameInput.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault(); 
+                doLogin();
+            }
+        });
+    </script>
+</body>
+</html>
